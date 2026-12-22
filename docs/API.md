@@ -59,6 +59,19 @@ Valores:
 | PUT | `/repositories/{id}/project` | `{project_id | null}` vincular/desvincular |
 | DELETE | `/repositories/{id}` | Borra la copia local (no toca GitHub) |
 
+## Escáner
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| POST | `/repositories/{id}/scans` | Escanea la rama por defecto y guarda el informe. 409 si el repo está vacío; máximo 10 por minuto |
+| GET | `/repositories/{id}/scans` | Escaneos guardados (los 10 últimos), sin el informe |
+| GET | `/repositories/{id}/scans/{scan_id}` | Escaneo con su `report` |
+| POST | `/repositories/{id}/scans/{scan_id}/apply` | Añade al proyecto vinculado los lenguajes, frameworks y dependencias de ejecución que falten. No borra nada. 409 si no hay proyecto |
+
+`report` contiene `stats`, `languages`, `frameworks`, `package_managers`, `dependencies`, `structure`, `docker`, `ci`,
+`testing`, `documentation`, `security`, `findings`, `skipped` y `limitations`. Los hallazgos llevan
+`code`, `severity` (`high`/`medium`/`low`), `kind` (`verified`/`suggestion`), `evidence` y `count`.
+
 ## Dashboard
 
 `GET /dashboard` → `totals` (projects, active, completed, paused, production, pending_verification,

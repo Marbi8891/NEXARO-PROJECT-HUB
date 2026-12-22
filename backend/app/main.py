@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from .config import get_settings
 from .db import SessionLocal
-from .routers import auth, dashboard, github, projects, public
+from .routers import auth, dashboard, github, projects, public, scans
 from .security import client_ip, rate_limiter
 
 settings = get_settings()
@@ -48,7 +48,7 @@ def health():
         return JSONResponse({"status": "degraded", "database": "unreachable"}, status_code=503)
 
 
-for r in (auth.router, projects.router, github.router, dashboard.router, public.router):
+for r in (auth.router, projects.router, github.router, scans.router, dashboard.router, public.router):
     app.include_router(r)
 
 if settings.frontend_dir:

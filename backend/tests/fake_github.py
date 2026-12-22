@@ -1,5 +1,6 @@
 """In-memory fake of the GitHub REST endpoints used by the hub."""
 import base64
+import hashlib
 import json
 
 import httpx
@@ -18,9 +19,16 @@ REPOS = {
 }
 
 
+def blob_sha(path: str) -> str:
+    return hashlib.sha1(path.encode()).hexdigest()
+
+
 class FakeGithub:
     def __init__(self):
         self.requests: list[httpx.Request] = []
+        self.files: dict[str, bytes] = {}  # tree served for every repository
+        self.extra_entries: list[dict] = []  # raw tree entries (symlinks, submodules...)
+        self.truncated = False
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -50,6 +58,16 @@ class FakeGithub:
                      "commit": {"message": "feat: first\n\nbody", "author": {"name": "Octo",
                                                                             "date": "2026-11-09T09:00:00Z"}}},
                 ])
+            if path == f"{base}/commits/main" and self.files:
+                return httpx.Response(200, json={"sha": "c" * 40, "commit": {"tree": {"sha": "t" * 40}}})
+            if path == f"{base}/git/trees/{'t' * 40}":
+                blobs = [{"path": p, "type": "blob", "mode": "100644", "size": len(c), "sha": blob_sha(p)}
+                         for p, c in self.files.items()]
+                return httpx.Response(200, json={"tree": blobs + self.extra_entries, "truncated": self.truncated})
+            for p, content in self.files.items():
+                if path == f"{base}/git/blobs/{blob_sha(p)}":
+                    return httpx.Response(200, json={"encoding": "base64",
+                                                     "content": base64.b64encode(content).decode()})
         return httpx.Response(404, json={"message": "Not Found"})
 
     @property

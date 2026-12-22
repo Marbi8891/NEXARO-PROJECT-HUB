@@ -159,6 +159,7 @@ class Repository(Base):
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     project: Mapped[Project | None] = relationship(back_populates="repositories")
     commits: Mapped[list["Commit"]] = relationship(back_populates="repository", cascade="all, delete-orphan")
+    scans: Mapped[list["ScanReport"]] = relationship(back_populates="repository", cascade="all, delete-orphan")
 
 
 class Commit(Base):
@@ -172,6 +173,19 @@ class Commit(Base):
     committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     url: Mapped[str | None] = mapped_column(String(500))
     repository: Mapped[Repository] = relationship(back_populates="commits")
+
+
+class ScanReport(Base):
+    """Result of one static scan. Private: never exposed by the public portfolio API."""
+    __tablename__ = "scan_reports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repository_id: Mapped[int] = mapped_column(ForeignKey("repositories.id", ondelete="CASCADE"), index=True)
+    commit_sha: Mapped[str] = mapped_column(String(40))
+    branch: Mapped[str] = mapped_column(String(255))
+    duration_ms: Mapped[int] = mapped_column(Integer)
+    report: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    repository: Mapped[Repository] = relationship(back_populates="scans")
 
 
 class AuditLog(Base):

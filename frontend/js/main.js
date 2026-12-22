@@ -7,6 +7,7 @@ import { renderOverview } from './views/overview.js';
 import { renderProjects } from './views/projects.js';
 import { renderProjectDetail } from './views/project-detail.js';
 import { renderRepositories } from './views/repositories.js';
+import { renderRepositoryScan } from './views/repository-scan.js';
 import { renderTechnologies } from './views/technologies.js';
 import { renderPortfolioAdmin } from './views/portfolio-admin.js';
 import { renderSettings } from './views/settings.js';
@@ -102,6 +103,7 @@ async function route() {
   const ctx = { container: clear(shell.content), crumbs: shell.crumbs, user: state.user, query: new URLSearchParams(qs || '') };
   try {
     if (nav.path === 'projects' && id) await renderProjectDetail(ctx, Number(id));
+    else if (nav.path === 'repositories' && id) await renderRepositoryScan(ctx, Number(id));
     else if (nav.render) await nav.render(ctx);
     else renderPlaceholder(ctx, nav);
   } catch (err) {

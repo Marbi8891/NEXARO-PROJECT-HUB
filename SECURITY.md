@@ -20,6 +20,17 @@
 | Secretos | Solo en `.env` (ignorado por git). En producción el backend no arranca con la `NEXARO_SECRET_KEY` por defecto |
 | Contenedores | Backend como usuario sin privilegios; backend y BD no publicados al exterior; frontend ligado a `127.0.0.1` |
 
+## Escáner de repositorios
+
+- No ejecuta, importa, clona ni descomprime código de los repositorios. Lee ficheros sueltos con peticiones GET.
+- Límites por escaneo: 50 000 ficheros listados, 60 leídos, 256 KB por fichero, 3 MB en total y 40 s de lectura.
+- No sigue enlaces simbólicos ni submódulos, y descarta carpetas de terceros como `node_modules`.
+- Nunca pide el contenido de `.env` ni de ficheros de claves: solo avisa de que existen.
+- Las versiones que son URL se guardan como `url`, porque pueden llevar un token incrustado.
+- Los ficheros mal formados se omiten y se indican en el informe.
+- No consulta bases de vulnerabilidades ni busca secretos dentro de los ficheros. El informe lo dice.
+- Los informes solo son visibles con sesión iniciada; el portfolio público no los expone.
+
 ## Recomendaciones de despliegue
 
 - Sirve el Hub detrás de HTTPS (Caddy, Traefik o nginx con Let's Encrypt) y pon `NEXARO_COOKIE_SECURE=true`.
@@ -31,7 +42,6 @@
 
 - Rate limiting compartido (Redis) si se usan varios workers.
 - OAuth de GitHub en lugar de token personal.
-- Escáner de repositorios con límites de tamaño/tiempo y sin ejecutar código (fase 6).
 - Gestión de claves de Claude API / Ollama (fase 7) con el mismo cifrado que el token de GitHub.
 
 ## Informar de una vulnerabilidad

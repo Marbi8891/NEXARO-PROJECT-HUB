@@ -1,6 +1,7 @@
 """Read-only GitHub REST API client. It never performs write operations on repositories."""
 import base64
 from datetime import datetime
+from urllib.parse import quote
 
 import httpx
 from fastapi import HTTPException, status
@@ -103,6 +104,22 @@ class GithubClient:
         if data is None:
             return []
         return data
+
+    def get_head(self, full_name: str, branch: str) -> tuple[str, str] | None:
+        """(commit sha, tree sha) of a branch, or None if the repository is empty or the branch is gone."""
+        data, _ = self._get(f"/repos/{full_name}/commits/{quote(branch, safe='')}", allow_404=True)
+        return (data["sha"], data["commit"]["tree"]["sha"]) if data else None
+
+    def get_tree(self, full_name: str, tree_sha: str) -> tuple[list[dict], bool]:
+        """Every file of the tree and whether GitHub truncated the listing."""
+        data, _ = self._get(f"/repos/{full_name}/git/trees/{tree_sha}", {"recursive": "1"}, allow_404=True)
+        return (data.get("tree") or [], bool(data.get("truncated"))) if data else ([], False)
+
+    def get_blob(self, full_name: str, sha: str) -> bytes | None:
+        data, _ = self._get(f"/repos/{full_name}/git/blobs/{sha}", allow_404=True)
+        if not data or data.get("encoding") != "base64":
+            return None
+        return base64.b64decode(data.get("content", ""))
 
 
 def detect_dependency_files(names: list[str]) -> list[dict]:
