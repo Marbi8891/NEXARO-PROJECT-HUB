@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     github_api_url: str = "https://api.github.com"
     login_rate_limit: int = 5  # attempts per minute per IP
     api_rate_limit: int = 300  # requests per minute per IP
+    scan_rate_limit: int = 10  # repository scans per minute per user
     seed_initial_projects: bool = True
     # Development convenience: serve the static frontend from FastAPI (Docker uses nginx instead).
     frontend_dir: str | None = None

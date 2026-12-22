@@ -260,6 +260,29 @@ class LinkRequest(BaseModel):
     project_id: int | None
 
 
+# ---------- scanner ----------
+class ScanBrief(BaseModel):
+    model_config = ORM
+    id: int
+    repository_id: int
+    commit_sha: str
+    branch: str
+    duration_ms: int
+    created_at: datetime
+
+
+class ScanOut(ScanBrief):
+    report: dict
+
+
+class ScanApplied(BaseModel):
+    """What was added to the linked project's profile."""
+    project_id: int
+    languages: list[str]
+    frameworks: list[str]
+    dependencies: list[str]
+
+
 # ---------- public ----------
 class PublicProject(BaseModel):
     """Whitelisted fields only. No notes, tasks, security info or private repos."""

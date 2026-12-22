@@ -136,3 +136,5 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, .55); }
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
 .seg button { background: transparent; border: none; padding: 4px 10px; cursor: pointer; color: var(--text-muted); font-size: var(--fs-xs); }
 .seg button[aria-pressed="true"] { background: var(--bg-active); color: var(--text); }
+.path { overflow-wrap: anywhere; }
+.scan-deps { max-height: 420px; overflow: auto; }

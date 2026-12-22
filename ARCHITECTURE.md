@@ -23,9 +23,11 @@ Navegador ──► nginx (frontend, :8080) ──/api/*──► FastAPI (backe
 | `routers/auth.py` | Setup inicial, login, logout, `me` |
 | `routers/projects.py` | CRUD de proyectos, estado, tareas |
 | `routers/github.py` | Conexión GitHub, listado, importación, sincronización, repositorios locales |
+| `routers/scans.py` | Ejecutar escaneos, consultar informes y añadir el stack detectado al perfil |
 | `routers/dashboard.py` | Métricas del Overview calculadas desde la BD |
 | `routers/public.py` | API pública del portfolio (sin autenticación, campos en lista blanca) |
 | `services/github_client.py` | Cliente GitHub **solo lectura** (únicamente peticiones GET) |
+| `services/scanner/` | Escáner estático: `fetcher.py` (lectura con límites), `parsers.py` (manifiestos), `rules.py` (tablas de detección), `analyzer.py` (informe) |
 | `seed.py` | Alta idempotente de los 7 proyectos iniciales |
 
 ### Modelo de datos
@@ -38,8 +40,22 @@ Navegador ──► nginx (frontend, :8080) ──/api/*──► FastAPI (backe
 - **tasks**: tarea por proyecto con estado (`todo`/`in_progress`/`done`), prioridad y fecha límite.
 - **repositories**: copia local de metadatos de GitHub vinculada (opcionalmente) a un proyecto.
 - **commits**: últimos commits sincronizados por repositorio (únicos por `repository_id + sha`).
+- **scan_reports**: informe técnico (JSON) de cada escaneo, con el commit y la rama analizados. Se guardan los 10 últimos por repositorio.
 - **github_credentials**: login y token **cifrado** (Fernet, clave derivada de `NEXARO_SECRET_KEY`).
 - **audit_logs**: acción, entidad, resumen, ip, fecha. Alimenta «Actividad reciente».
+
+### Escáner de repositorios
+
+1. Pide a GitHub el último commit de la rama por defecto y su lista de ficheros. No clona ni descomprime nada.
+2. Lee solo manifiestos, Dockerfile, Compose y workflows, empezando por los más cercanos a la raíz.
+3. Los interpreta como datos y genera un informe: lenguajes, frameworks, dependencias, estructura, Docker, CI/CD,
+   tests, documentación, seguridad y hallazgos.
+
+Cada hallazgo es `verified` (lo demuestran los ficheros) o `suggestion` (recomendación). Si GitHub devuelve la lista
+incompleta, el informe no afirma que falte ningún fichero. El campo `limitations` indica lo que no se ha comprobado.
+
+Escanear no modifica el proyecto. Copiar el stack a su perfil es una acción aparte, porque los proyectos públicos
+muestran sus lenguajes y frameworks en el portfolio.
 
 ### Definiciones de las métricas
 

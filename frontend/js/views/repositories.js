@@ -54,6 +54,7 @@ export async function renderRepositories(ctx) {
             h('td', { class: 'small muted' }, timeAgo(r.pushed_at)),
             h('td', { class: 'small muted' }, timeAgo(r.last_synced_at)),
             h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap' }, syncBtn,
+              h('a', { class: 'btn btn-sm', href: `#/repositories/${r.id}`, 'aria-label': `Informe técnico de ${r.full_name}` }, icon('scan-search'), 'Informe'),
               h('button', {
                 class: 'btn btn-sm btn-ghost btn-danger', 'aria-label': `Quitar ${r.full_name} del Hub`,
                 onclick: async () => {
